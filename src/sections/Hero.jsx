@@ -45,6 +45,13 @@ export default function Hero({ ready }) {
   }, [])
 
   useEffect(() => {
+    if (ready && inView) {
+      const raf = requestAnimationFrame(() => interactionRef.current.wakeWebGL?.())
+      return () => cancelAnimationFrame(raf)
+    }
+  }, [ready, inView])
+
+  useEffect(() => {
     const el = sectionRef.current
     if (!el) return
     const observer = new IntersectionObserver(

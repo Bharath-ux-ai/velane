@@ -33,12 +33,13 @@ export default function Products({
         gsap.from('.product-card', {
           y: 36,
           opacity: 0,
-          duration: 0.9,
-          stagger: 0.1,
+          duration: 0.75,
+          stagger: 0.08,
           ease: 'power3.out',
+          clearProps: 'opacity,transform',
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: 'top 78%',
+            start: 'top 82%',
             once: true,
           },
         })

@@ -99,20 +99,22 @@ const FRAGMENT_SHADER = /* glsl */ `
     float rippleEnergy = clamp(length(grad) * 18.0 + pullMask * length(uPull) * 4.5, 0.0, 1.0);
 
     vec3 color = vec3(0.043, 0.039, 0.047);
+    float outAlpha = 0.0;
 
     if (uHasTexture > 0.5) {
       vec2 sampleUv = getCoverUv(vUv, clothPull + grad * 0.95);
       color = texture2D(uTexture, sampleUv).rgb;
+      outAlpha = 1.0;
     }
 
-    if (rippleEnergy > 0.002) {
+    if (rippleEnergy > 0.002 && outAlpha > 0.5) {
       color *= mix(1.0, 0.72 + foldShade * 0.52, rippleEnergy * 0.75);
       vec3 silkAmbientFold = vec3(0.18, 0.155, 0.13) * pow(foldShade, 2.2) * rippleEnergy;
       vec3 silkHighlight = vec3(0.94, 0.85, 0.68) * spec * rippleEnergy * 0.58;
       color += silkAmbientFold + silkHighlight;
     }
 
-    gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+    gl_FragColor = vec4(clamp(color, 0.0, 1.0), outAlpha);
   }
 `
 
@@ -162,15 +164,16 @@ function SilkOverlayPlane({ texture, texAspect, interactionRef, active }) {
     invalidate()
   }, [viewport.width, viewport.height, uniforms, invalidate])
 
-  // Expose invalidate hook so Hero wakes WebGL only during pointer move/drag
+  // Expose invalidate hook so Hero wakes WebGL on pointer move, drag, ready, or view entry
   useEffect(() => {
     interactionRef.current.wakeWebGL = () => {
       if (active) invalidate()
     }
+    if (active && texture) invalidate()
     return () => {
       interactionRef.current.wakeWebGL = null
     }
-  }, [active, interactionRef, invalidate])
+  }, [active, texture, interactionRef, invalidate])
 
   useFrame((_, delta) => {
     if (!matRef.current || !active) return
@@ -301,10 +304,14 @@ export default function HeroSilk({ active = true, isMobile = false, interactionR
       frameloop="demand"
       dpr={1}
       camera={{ position: [0, 0, 4.2], fov: 38 }}
-      gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
+      gl={{
+        antialias: false,
+        alpha: true,
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance',
+      }}
       style={{ pointerEvents: 'none' }}
     >
-      <color attach="background" args={['#070708']} />
       <SilkOverlayPlane
         texture={textureState.texture}
         texAspect={textureState.aspect}

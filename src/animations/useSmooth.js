@@ -7,10 +7,16 @@ gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
 
 /**
- * Initialize responsive, low-latency Lenis smooth scrolling synced directly with GSAP.
+ * Initialize responsive, low-latency Lenis smooth scrolling synced directly with GSAP,
+ * with clean manual scroll restoration so page refreshes never trap ScrollTrigger reveals.
  */
 export default function useSmooth(locked = false) {
   useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
+    window.scrollTo(0, 0)
+
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (mq.matches) return
 
@@ -32,9 +38,11 @@ export default function useSmooth(locked = false) {
 
     const refresh = () => ScrollTrigger.refresh()
     document.fonts?.ready?.then(refresh).catch(() => {})
+    window.addEventListener('load', refresh, { once: true })
 
     return () => {
       delete window.__velaneLenis
+      window.removeEventListener('load', refresh)
       gsap.ticker.remove(tick)
       lenis.off('scroll', onScroll)
       lenis.destroy()

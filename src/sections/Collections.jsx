@@ -77,6 +77,7 @@ export default function Collections() {
                 sizes={c.sizesAttr}
                 tone={c.tone}
                 alt={c.name}
+                priority
                 className={c.aspect}
               />
             </div>
