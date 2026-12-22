@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #070708;
+  --color-ink: #0e0d0f;
+  --color-charcoal: #171619;
+  --color-ivory: #eee9df;
+  --color-ivory-warm: #f5f1e9;
+  --color-stone: #d8d1c5;
+  --color-gold: #b7a17a;
+  --color-gold-soft: #ccb895;
+  --color-muted: #989187;
+  --font-serif: "Cormorant Garamond", "Bodoni Moda", "Didot", "Times New Roman", serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-gold);
+    color: var(--color-obsidian);
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-gold);
+    outline-offset: 4px;
+  }
+}
+
+.display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  font-size: clamp(2.85rem, 8.8vw, 8.75rem);
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-bottom: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+  transition: color 0.35s ease, border-color 0.35s ease;
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background-color: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.link:hover {
+  color: var(--color-gold-soft);
+}
+
+.plate {
+  position: relative;
+  overflow: hidden;
+  background-color: #1c1a1c;
+}
+
+.plate > img,
+.plate > video,
+.plate > .plate-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease;
+}
+
+.group:hover .plate > img,
+.group:hover .plate > video,
+.group:hover .plate > .plate-fallback {
+  transform: scale(1.045);
+}
+
+.editorial-grain {
+  pointer-events: none;
+  background-image: radial-gradient(rgba(238, 233, 223, 0.06) 1px, transparent 0);
+  background-size: 24px 24px;
+  opacity: 0.3;
+}
+
+@keyframes tickerScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 26s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate > img,
+  .plate > video,
+  .plate > .plate-fallback,
+  .link::after {
+    transition: none;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+}
