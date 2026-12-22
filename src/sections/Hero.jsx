@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -6,27 +6,33 @@ import { useGSAP } from '@gsap/react'
 import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { media } from '../data/media'
 import { useMediaQuery, useReducedMotion } from '../hooks/useAccessibility'
+import HeroSilk from '../three/HeroSilk'
 
 gsap.registerPlugin(ScrollTrigger)
-
-const HeroSilk = lazy(() => import('../three/HeroSilk'))
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
 
 /**
- * Full-viewport asymmetric haute-couture hero with WebGL silk cloth distortion
- * and synchronized SVG ripple + elastic 3D pull applied directly to the couture typography.
+ * Full-viewport asymmetric haute-couture hero with synchronous WebGL silk cloth
+ * distortion, unified mouse/touch drag physics, and synchronized couture typography warp.
  */
 export default function Hero({ ready }) {
   const sectionRef = useRef(null)
+  const heroImgRef = useRef(null)
+  const fallbackMediaRef = useRef(null)
   const textWarpRef = useRef(null)
   const dispMapRef = useRef(null)
   const turbRef = useRef(null)
 
   const [inView, setInView] = useState(true)
   const [silkReady, setSilkReady] = useState(false)
+  const [webglAvailable, setWebglAvailable] = useState(true)
   const [dragging, setDragging] = useState(false)
   const isMobile = useMediaQuery('(max-width: 767px)')
+  const isMobileRef = useRef(isMobile)
+  isMobileRef.current = isMobile
+  const webglAvailRef = useRef(webglAvailable)
+  webglAvailRef.current = webglAvailable
   const reduced = useReducedMotion()
 
   const interactionRef = useRef({
@@ -38,10 +44,15 @@ export default function Hero({ ready }) {
     dragging: false,
     moving: false,
     spawnBurst: false,
+    wakeWebGL: null,
   })
 
   const handleSilkReady = useCallback(() => {
     setSilkReady(true)
+  }, [])
+
+  const handleAvailabilityChange = useCallback((ok) => {
+    setWebglAvailable(ok)
   }, [])
 
   useEffect(() => {
@@ -64,8 +75,8 @@ export default function Hero({ ready }) {
 
   const wakeTextLoopRef = useRef(null)
 
-  // Synchronize SVG ripple displacement & elastic 3D cloth pull directly onto the hero text,
-  // sleeping automatically when settled so scroll performance stays effortless.
+  // Authoritative silk pull damping + synchronized typography (and non-WebGL media) warp.
+  // Sleeps cleanly when waves settle so page scrolling stays at 0% extra load.
   useEffect(() => {
     let rafId = 0
     let running = false
@@ -80,47 +91,72 @@ export default function Hero({ ready }) {
       lastTime = now
 
       const input = interactionRef.current
-      const targetX = input.pull.x * 165
-      const targetY = -input.pull.y * 135
-      const targetScale = input.dragging ? 34 : input.textEnergy * 18
+      const decayRate = input.dragging ? 1.9 : 4.2
+      const damp = Math.exp(-decayRate * dt)
+      input.pull.x *= damp
+      input.pull.y *= damp
+      input.textEnergy *= Math.exp(-3.4 * dt)
 
-      smoothX += (targetX - smoothX) * Math.min(1, dt * 14)
-      smoothY += (targetY - smoothY) * Math.min(1, dt * 14)
-      smoothScale += (targetScale - smoothScale) * Math.min(1, dt * 10)
-      input.textEnergy *= Math.exp(-3.6 * dt)
+      const targetX = input.pull.x * 88
+      const targetY = -input.pull.y * 72
+      const targetScale = input.dragging ? 16 : input.textEnergy * 11
+
+      smoothX += (targetX - smoothX) * Math.min(1, dt * 15)
+      smoothY += (targetY - smoothY) * Math.min(1, dt * 15)
+      smoothScale += (targetScale - smoothScale) * Math.min(1, dt * 11)
 
       const wrap = textWarpRef.current
+      const mediaFallback = fallbackMediaRef.current
       const disp = dispMapRef.current
       const turb = turbRef.current
 
       const isActive =
         input.dragging ||
-        input.textEnergy > 0.005 ||
+        input.textEnergy > 0.004 ||
+        Math.abs(input.pull.x) > 0.0005 ||
+        Math.abs(input.pull.y) > 0.0005 ||
         Math.abs(smoothX) > 0.15 ||
         Math.abs(smoothY) > 0.15 ||
         smoothScale > 0.35
 
       if (wrap) {
         if (isActive) {
-          phase += dt * (input.dragging ? 2.8 : 1.4)
-          const skewX = clamp(smoothX * 0.12, -8, 8)
-          const rotY = clamp(smoothX * 0.11, -7, 7)
-          const rotX = clamp(-smoothY * 0.09, -6, 6)
+          phase += dt * (input.dragging ? 2.4 : 1.3)
+          const skewX = clamp(smoothX * 0.09, -4.5, 4.5)
+          const skewY = clamp(smoothY * 0.03, -1.8, 1.8)
+          const rotY = clamp(smoothX * 0.08, -4.0, 4.0)
+          const rotX = clamp(-smoothY * 0.07, -3.5, 3.5)
 
-          wrap.style.transform = `perspective(1000px) translate3d(${smoothX.toFixed(2)}px, ${smoothY.toFixed(2)}px, 0) skewX(${skewX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`
-          wrap.style.filter = 'url(#hero-silk-warp)'
+          wrap.style.transform = `perspective(1000px) translate3d(${smoothX.toFixed(2)}px, ${smoothY.toFixed(2)}px, 0) skew(${skewX.toFixed(2)}deg, ${skewY.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`
 
-          if (disp) disp.setAttribute('scale', smoothScale.toFixed(2))
-          if (turb) {
-            const fx = (0.011 + Math.sin(phase) * 0.0025).toFixed(4)
-            const fy = (0.024 + Math.cos(phase * 0.85) * 0.003).toFixed(4)
-            turb.setAttribute('baseFrequency', `${fx} ${fy}`)
+          if (!isMobileRef.current) {
+            wrap.style.filter = 'url(#hero-silk-warp)'
+            if (disp) disp.setAttribute('scale', smoothScale.toFixed(2))
+            if (turb) {
+              const fx = (0.01 + Math.sin(phase) * 0.0022).toFixed(4)
+              const fy = (0.022 + Math.cos(phase * 0.85) * 0.0025).toFixed(4)
+              turb.setAttribute('baseFrequency', `${fx} ${fy}`)
+            }
+          } else if (wrap.style.filter) {
+            wrap.style.filter = ''
+          }
+
+          if (mediaFallback) {
+            if (!webglAvailRef.current) {
+              const mScale = 1.02 + Math.min(0.02, (Math.abs(smoothX) + Math.abs(smoothY)) * 0.0004)
+              mediaFallback.style.transform = `perspective(1200px) translate3d(${(smoothX * 0.35).toFixed(2)}px, ${(smoothY * 0.35).toFixed(2)}px, 0) rotateY(${(rotY * 0.6).toFixed(2)}deg) rotateX(${(rotX * 0.6).toFixed(2)}deg) scale(${mScale.toFixed(4)})`
+            } else if (mediaFallback.style.transform) {
+              mediaFallback.style.transform = ''
+            }
           }
         } else {
           if (wrap.style.transform || wrap.style.filter) {
             wrap.style.transform = ''
             wrap.style.filter = ''
             if (disp) disp.setAttribute('scale', '0')
+          }
+          if (mediaFallback && mediaFallback.style.transform) {
+            mediaFallback.style.transform = ''
           }
           running = false
           rafId = 0
@@ -144,6 +180,24 @@ export default function Hero({ ready }) {
     }
   }, [])
 
+  // Subtle opening silk breath once the preloader lifts so both desktop & mobile show active weave
+  useEffect(() => {
+    if (!ready || reduced) return
+    const timer = setTimeout(() => {
+      const input = interactionRef.current
+      input.target = { x: 0.62, y: 0.56 }
+      input.prev = { x: 0.62, y: 0.56 }
+      input.pull = { x: 0.02, y: 0.01 }
+      input.textEnergy = 0.16
+      input.hasMoved = true
+      input.moving = true
+      input.spawnBurst = true
+      input.wakeWebGL?.()
+      wakeTextLoopRef.current?.()
+    }, 180)
+    return () => clearTimeout(timer)
+  }, [ready, reduced])
+
   const updatePointer = useCallback((clientX, clientY, isDragActive) => {
     const rect = sectionRef.current?.getBoundingClientRect()
     if (!rect || !rect.width || !rect.height) return
@@ -157,13 +211,13 @@ export default function Hero({ ready }) {
     } else {
       const dx = nx - input.prev.x
       const dy = ny - input.prev.y
-      const gain = isDragActive ? 1.15 : 0.25
+      const gain = isDragActive ? 0.92 : 0.26
       const speed = Math.hypot(dx, dy)
       input.pull = {
-        x: clamp(input.pull.x + dx * gain, -0.18, 0.18),
-        y: clamp(input.pull.y + dy * gain, -0.18, 0.18),
+        x: clamp(input.pull.x + dx * gain, -0.14, 0.14),
+        y: clamp(input.pull.y + dy * gain, -0.14, 0.14),
       }
-      input.textEnergy = clamp(input.textEnergy + speed * (isDragActive ? 9 : 2.5), 0, 1)
+      input.textEnergy = clamp(input.textEnergy + speed * (isDragActive ? 6 : 2.2), 0, 0.85)
       input.prev = { x: nx, y: ny }
     }
 
@@ -173,14 +227,15 @@ export default function Hero({ ready }) {
     wakeTextLoopRef.current?.()
   }, [])
 
+  // Desktop mouse/pen listeners (touch is handled separately via smart gesture lock below)
   useEffect(() => {
     const onWindowMove = (e) => {
-      if (!interactionRef.current.dragging) return
+      if (e.pointerType === 'touch' || !interactionRef.current.dragging) return
       updatePointer(e.clientX, e.clientY, true)
     }
 
-    const stopDrag = () => {
-      if (!interactionRef.current.dragging) return
+    const stopDrag = (e) => {
+      if (e.pointerType === 'touch' || !interactionRef.current.dragging) return
       interactionRef.current.dragging = false
       setDragging(false)
     }
@@ -195,8 +250,85 @@ export default function Hero({ ready }) {
     }
   }, [updatePointer])
 
+  // Dedicated mobile touch interaction: instant ripple on touch, locks horizontal/diagonal drags
+  // for full cloth manipulation while still yielding clean vertical page scroll.
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+
+    let startX = 0
+    let startY = 0
+    let intent = 'none'
+
+    const onTouchStart = (e) => {
+      if (e.touches.length !== 1) return
+      if (e.target instanceof Element && e.target.closest('a, button')) return
+      const touch = e.touches[0]
+      startX = touch.clientX
+      startY = touch.clientY
+      intent = 'undecided'
+
+      const rect = el.getBoundingClientRect()
+      if (rect.width && rect.height) {
+        const nx = clamp((touch.clientX - rect.left) / rect.width, 0, 1)
+        const ny = clamp(1 - (touch.clientY - rect.top) / rect.height, 0, 1)
+        interactionRef.current.prev = { x: nx, y: ny }
+        interactionRef.current.target = { x: nx, y: ny }
+        interactionRef.current.hasMoved = true
+      }
+
+      interactionRef.current.dragging = true
+      interactionRef.current.spawnBurst = true
+      interactionRef.current.moving = true
+      interactionRef.current.textEnergy = 0.42
+      interactionRef.current.wakeWebGL?.()
+      setDragging(true)
+      wakeTextLoopRef.current?.()
+    }
+
+    const onTouchMove = (e) => {
+      if (e.touches.length !== 1 || intent === 'none') return
+      const touch = e.touches[0]
+      const dxStart = touch.clientX - startX
+      const dyStart = touch.clientY - startY
+
+      if (intent === 'undecided' && (Math.abs(dxStart) > 6 || Math.abs(dyStart) > 6)) {
+        intent = Math.abs(dxStart) >= Math.abs(dyStart) * 0.65 ? 'silk' : 'scroll'
+      }
+
+      if (intent === 'silk') {
+        e.preventDefault()
+      }
+
+      updatePointer(touch.clientX, touch.clientY, true)
+    }
+
+    const onTouchEnd = () => {
+      intent = 'none'
+      if (interactionRef.current.dragging) {
+        interactionRef.current.dragging = false
+        setDragging(false)
+      }
+    }
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true })
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchend', onTouchEnd, { passive: true })
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true })
+
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchEnd)
+    }
+  }, [updatePointer])
+
   const handlePointerDown = (e) => {
-    if (e.button !== 0 || e.target.closest('a, button')) return
+    if (e.pointerType === 'touch') return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    if (e.target.closest('a, button')) return
+
     const rect = sectionRef.current?.getBoundingClientRect()
     if (rect && rect.width && rect.height) {
       const nx = clamp((e.clientX - rect.left) / rect.width, 0, 1)
@@ -205,16 +337,18 @@ export default function Hero({ ready }) {
       interactionRef.current.target = { x: nx, y: ny }
       interactionRef.current.hasMoved = true
     }
+
     interactionRef.current.dragging = true
     interactionRef.current.spawnBurst = true
-    interactionRef.current.textEnergy = 1
+    interactionRef.current.moving = true
+    interactionRef.current.textEnergy = 0.5
     interactionRef.current.wakeWebGL?.()
     setDragging(true)
     wakeTextLoopRef.current?.()
   }
 
   const handlePointerMove = (e) => {
-    if (interactionRef.current.dragging) return
+    if (e.pointerType === 'touch' || interactionRef.current.dragging) return
     updatePointer(e.clientX, e.clientY, false)
   }
 
@@ -299,10 +433,20 @@ export default function Hero({ ready }) {
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
-      {/* Inline SVG liquid silk ripple filter applied to hero typography during drag */}
-      <svg aria-hidden="true" className="absolute w-0 h-0 overflow-hidden pointer-events-none">
+      {/* Inline SVG liquid silk ripple filter applied cleanly on desktop typography */}
+      <svg
+        aria-hidden="true"
+        className="absolute -left-[9999px] -top-[9999px] w-px h-px opacity-0 pointer-events-none"
+      >
         <defs>
-          <filter id="hero-silk-warp" x="-18%" y="-22%" width="136%" height="144%">
+          <filter
+            id="hero-silk-warp"
+            x="-18%"
+            y="-22%"
+            width="136%"
+            height="144%"
+            colorInterpolationFilters="sRGB"
+          >
             <feTurbulence
               ref={turbRef}
               type="fractalNoise"
@@ -323,7 +467,7 @@ export default function Hero({ ready }) {
         </defs>
       </svg>
 
-      {/* Background film & interactive silk shader layer */}
+      {/* Background film & synchronous WebGL silk shader layer */}
       <div className="hero-media-wrap pointer-events-none absolute inset-0 will-change-transform">
         <div className="hero-camera-push size-full will-change-transform">
           {media.heroVideo ? (
@@ -337,13 +481,14 @@ export default function Hero({ ready }) {
               playsInline
             />
           ) : (
-            <>
+            <div ref={fallbackMediaRef} className="relative size-full will-change-transform">
               {media.heroPoster ? (
                 <picture className="block size-full">
                   {media.heroPosterMobile && (
                     <source media="(max-width: 767px)" srcSet={media.heroPosterMobile} />
                   )}
                   <img
+                    ref={heroImgRef}
                     src={media.heroPoster}
                     srcSet={media.heroPosterSrcSet}
                     sizes="100vw"
@@ -363,20 +508,19 @@ export default function Hero({ ready }) {
 
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
-                  silkReady ? 'opacity-100' : 'opacity-0'
+                className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+                  silkReady && webglAvailable ? 'opacity-100' : 'opacity-0'
                 }`}
               >
-                <Suspense fallback={null}>
-                  <HeroSilk
-                    active={inView}
-                    isMobile={isMobile}
-                    interactionRef={interactionRef}
-                    onReady={handleSilkReady}
-                  />
-                </Suspense>
+                <HeroSilk
+                  active={inView}
+                  heroImgRef={heroImgRef}
+                  interactionRef={interactionRef}
+                  onReady={handleSilkReady}
+                  onAvailabilityChange={handleAvailabilityChange}
+                />
               </div>
-            </>
+            </div>
           )}
         </div>
       </div>

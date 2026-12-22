@@ -86,7 +86,9 @@ export default function Preloader({ done }) {
         y: '-100%',
         transition: { duration: 0.95, ease: [0.76, 0, 0.24, 1] },
       }}
-      className="fixed inset-0 z-50 bg-obsidian text-ivory flex flex-col justify-between px-6 md:px-12 py-8"
+      className={`fixed inset-0 z-50 bg-obsidian text-ivory flex flex-col justify-between px-6 md:px-12 py-8 ${
+        progress >= 100 ? 'pointer-events-none' : ''
+      }`}
     >
       <div className="flex items-center justify-between text-[11px] tracking-[0.26em] uppercase text-ivory/50">
         <span>Maison de Couture</span>
