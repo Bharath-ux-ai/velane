@@ -140,7 +140,7 @@ function SearchOverlay({ onClose, onSelectProduct }) {
               onClick={() => onSelectProduct(p)}
               className="group text-left"
             >
-              <Plate src={p.image} tone={p.tone} alt={p.name} className="aspect-[3/4]" />
+              <Plate src={p.image} srcSet={p.srcSet} sizes="260px" tone={p.tone} alt={p.name} priority className="aspect-[3/4]" />
               <p className="eyebrow text-gold mt-3">{p.category}</p>
               <p className="font-serif text-xl mt-1 group-hover:text-gold-soft transition-colors">
                 {p.name}
@@ -200,7 +200,7 @@ function QuickInspectView({ view, wished, onToggleWish, onOpenProduct }) {
           transition: tilt.active ? 'transform 120ms ease-out' : 'transform 450ms ease-out',
         }}
       >
-        <Plate src={view.image} srcSet={view.srcSet} sizes="400px" tone={view.tone} alt={view.name} className="aspect-[3/4]" />
+        <Plate src={view.image} srcSet={view.srcSet} sizes="400px" tone={view.tone} alt={view.name} priority className="aspect-[3/4]" />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
@@ -383,8 +383,11 @@ export default function Panel() {
                           <li key={`${item.id}-${item.size}`} className="py-5 flex gap-4">
                             <Plate
                               src={item.image}
+                              srcSet={item.srcSet}
+                              sizes="80px"
                               tone={item.tone}
                               alt={item.name}
+                              priority
                               className="w-20 aspect-[3/4] shrink-0"
                             />
                             <div className="flex-1 min-w-0 flex flex-col justify-between">
@@ -457,7 +460,7 @@ export default function Panel() {
                               onClick={() => setPanel(item)}
                               className="w-20 aspect-[3/4] shrink-0 text-left"
                             >
-                              <Plate src={item.image} tone={item.tone} alt={item.name} className="size-full" />
+                              <Plate src={item.image} srcSet={item.srcSet} sizes="80px" tone={item.tone} alt={item.name} priority className="size-full" />
                             </button>
                             <div className="flex-1 min-w-0 flex flex-col justify-between">
                               <div>

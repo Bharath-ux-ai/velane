@@ -200,6 +200,7 @@ export default function HorizontalLookbook() {
                   sizes="(min-width: 768px) 46vw, 85vw"
                   tone={essentials.tone}
                   alt={essentials.name}
+                  priority
                   className="aspect-[3/4] max-h-[60svh]"
                 />
               </div>
@@ -217,6 +218,7 @@ export default function HorizontalLookbook() {
                 sizes="(min-width: 768px) 24vw, 56vw"
                 tone={shirt.tone}
                 alt={shirt.name}
+                priority
                 className="aspect-[3/4] max-h-[48svh] shadow-2xl"
               />
               <span className="block mt-2.5 text-[11px] uppercase tracking-[0.2em] text-ivory/85 group-hover:text-gold transition-colors">
@@ -249,6 +251,7 @@ export default function HorizontalLookbook() {
                 sizes="(min-width: 768px) 32vw, 100vw"
                 tone={knit.tone}
                 alt={knit.name}
+                priority
                 className="aspect-[3/4] max-h-[68svh]"
               />
             </div>
@@ -290,6 +293,7 @@ export default function HorizontalLookbook() {
                   sizes="(min-width: 768px) 32vw, 75vw"
                   tone={tailoring.tone}
                   alt={tailoring.name}
+                  priority
                   className="aspect-[3/4] max-h-[58svh]"
                 />
               </div>
@@ -307,6 +311,7 @@ export default function HorizontalLookbook() {
                 sizes="(min-width: 768px) 22vw, 50vw"
                 tone={blazer.tone}
                 alt={blazer.name}
+                priority
                 className="aspect-[3/4] max-h-[48svh]"
               />
               <span className="block mt-2 text-[11px] uppercase tracking-[0.2em] text-ink/85 group-hover:text-ink">
@@ -326,6 +331,7 @@ export default function HorizontalLookbook() {
                 sizes="22vw"
                 tone={trousers.tone}
                 alt={trousers.name}
+                priority
                 className="aspect-[3/4] max-h-[48svh]"
               />
               <span className="block mt-2 text-[11px] uppercase tracking-[0.2em] text-ink/80">
@@ -364,6 +370,7 @@ export default function HorizontalLookbook() {
                   sizes="(min-width: 768px) 62vw, 100vw"
                   tone={signature.tone}
                   alt={signature.name}
+                  priority
                   className="aspect-[16/9] max-h-[60svh]"
                 />
               </div>
@@ -381,6 +388,7 @@ export default function HorizontalLookbook() {
                 sizes="(min-width: 768px) 22vw, 50vw"
                 tone={coat.tone}
                 alt={coat.name}
+                priority
                 className="aspect-[3/4] max-h-[54svh]"
               />
               <span className="block mt-2 text-[11px] uppercase tracking-[0.2em] text-ivory/85 group-hover:text-gold transition-colors">

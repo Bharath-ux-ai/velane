@@ -139,7 +139,8 @@ export default function ManifestoExpand() {
           src={media.campaign}
           srcSet={media.campaignSrcSet}
           sizes="100vw"
-          loading="lazy"
+          loading="eager"
+          decoding="async"
           alt="VÉLANE After Dark architectural limestone campaign"
           className="size-full object-cover"
         />

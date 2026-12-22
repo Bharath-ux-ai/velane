@@ -148,6 +148,7 @@ export function Story({ showLink = true }) {
                 sizes="(min-width: 768px) 48vw, 100vw"
                 tone="#3d3630"
                 alt="Master tailor hand-basting wool lapel inside the VÉLANE atelier"
+                priority
                 className="aspect-[3/4]"
               />
             </div>
@@ -232,6 +233,7 @@ export function Campaign() {
           sizes="100vw"
           tone="#4b3f37"
           alt="VÉLANE After Dark campaign film still"
+          priority
           className="size-full"
         />
       </div>

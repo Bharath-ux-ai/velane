@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -24,6 +24,15 @@ export default function ArchiveIndex() {
 
   const activeItem = products.find((p) => p.id === activeId) || products[0]
   const featuredLead = products[0]
+
+  useEffect(() => {
+    products.forEach((p) => {
+      if (!p.image) return
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = p.image
+    })
+  }, [])
 
   useGSAP(
     () => {
@@ -139,6 +148,7 @@ export default function ArchiveIndex() {
             sizes="(min-width: 768px) 30vw, 100vw"
             tone={featuredLead.tone}
             alt={featuredLead.name}
+            priority
             className="aspect-[3/4]"
           />
           <span className="mt-3 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-ink/70 group-hover:text-ink">
@@ -258,6 +268,7 @@ export default function ArchiveIndex() {
                     sizes="30vw"
                     tone={activeItem.tone}
                     alt={activeItem.name}
+                    priority
                     className="size-full"
                   />
                 </motion.div>

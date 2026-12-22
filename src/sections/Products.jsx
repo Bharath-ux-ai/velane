@@ -95,6 +95,7 @@ export default function Products({
                     sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 100vw"
                     tone={p.tone}
                     alt={p.name}
+                    priority
                     className="aspect-[3/4]"
                   />
                 </Link>

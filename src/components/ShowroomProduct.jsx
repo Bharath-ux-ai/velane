@@ -101,8 +101,15 @@ export default function ShowroomProduct({
     if (reduced || !imgWrapRef.current) return
     const tween = gsap.fromTo(
       imgWrapRef.current,
-      { opacity: 0.3, x: dirRef.current * 28, scale: 1.025 },
-      { opacity: 1, x: 0, scale: 1, duration: 0.52, ease: 'power3.out' }
+      { opacity: 0.4, x: dirRef.current * 24, scale: 1.02 },
+      {
+        opacity: 1,
+        x: 0,
+        scale: 1,
+        duration: 0.45,
+        ease: 'power3.out',
+        clearProps: 'opacity,transform',
+      }
     )
     return () => tween.kill()
   }, [imageIndex, product.id, reduced])
@@ -236,6 +243,8 @@ export default function ShowroomProduct({
                 srcSet={currentPhoto.srcSet}
                 sizes="(min-width: 1024px) 440px, 88vw"
                 alt={`${product.name} — ${currentPhoto.caption || `View ${imageIndex + 1}`}`}
+                loading="eager"
+                decoding="async"
                 draggable={false}
                 className="size-full object-cover"
               />
